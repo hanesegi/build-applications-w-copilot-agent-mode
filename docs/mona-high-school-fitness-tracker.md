@@ -16,7 +16,7 @@ It should be in one app
 generate instructions in this order
 
 1. Create the frontend and backend in the monafit-tracker directory structure of this repository in one command
-2. Setup backend python venv and create a monafit-tracker/requirements.txt file
+2. Setup backend python venv and create a monafit-tracker/backend/requirements.txt file
 3. The monafit-tracker/backend directory will store the django project and app with the name monafit-tracker
 4. The Django project monafit-tracker directory will have all the backend components for the app
 5. Create the django app directly in the directory monafit_tracker/backend
@@ -76,9 +76,9 @@ websocket-client==1.8.0
 
 All of the backend django app will be in monafit_tracker and do NOT create another app of any kind
 
-Use a Python virtual environment and install all python dependencies from file monafit-tracker/requirements.txt in this workspace
+Use a Python virtual environment and install all python dependencies from file monafit-tracker/backend/requirements.txt in this workspace
 
-The monafit-tracker/requirements.txt already contains all Django requirements. Django, djongo, sqlparse
+The monafit-tracker/backend/requirements.txt already contains all Django requirements. Django, djongo, sqlparse
 
 Layout the directory structure with no redundant backend and frontend subdirectories
 
@@ -94,7 +94,7 @@ mkdir -p monafit-tracker/{backend,frontend}
 
 python3 -m venv monafit-tracker/backend/venv
 source monafit-tracker/backend/venv/bin/activate
-pip install -r monafit-tracker/requirements.txt
+pip install -r monafit-tracker/backend/requirements.txt
 
 django-admin startproject monafit_tracker monafit-tracker/backend
 
@@ -465,6 +465,7 @@ touch monafit-tracker/backend/monafit_tracker/management/commands/populate_db.py
 ### Sample code for populate_db.py to populate the database
 
 Mergington Physical Education sample data use for populate_db.py
+Should reside under monafit-tracker/backend/monafit_tracker/management/commands/populate_db.py
 
 ```python
 # FILE: monafit-tracker/backend/monafit_tracker/management/commands/populate_db.py
@@ -576,7 +577,7 @@ becomes
 HTTP 200 OK Allow: GET, HEAD, OPTIONS Content-Type: application/json Vary: Accept
 
 { 
-    "users": "http://<codespace-name>-8000.app.github.dev/users/api/users/?format=api",
+    "users": "http://<codespace-name>-8000.app.github.dev/api/users/?format=api",
     "teams": "http://<codespace-name>-8000.app.github.dev/api/teams/?format=api",
     "activities": "http://<codespace-name>-8000.app.github.dev/api/activities/?format=api",
     "leaderboard": "http://<codespace-name>-8000.app.github.dev/api/leaderboard/?format=api",
@@ -634,7 +635,7 @@ class WorkoutViewSet(viewsets.ModelViewSet):
 python manage.py runserver
 ```
 
-## Setup the frontend React app
+## Setup the frontend React app use the below package.json
 
 ```bash
 mkdir -p monafit-tracker/frontend
@@ -646,6 +647,52 @@ npm install bootstrap --prefix monafit-tracker/frontend
 echo "import 'bootstrap/dist/css/bootstrap.min.css';" >> src/index.js
 
 npm install react-router-dom --prefix monafit-tracker/frontend
+```
+
+### package.json
+
+```json
+{
+  "name": "octofit-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@testing-library/dom": "^9.3.1",
+    "@testing-library/jest-dom": "^6.1.5",
+    "@testing-library/react": "^14.1.2",
+    "@testing-library/user-event": "^14.5.1",
+    "bootstrap": "^5.3.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.21.0",
+    "react-scripts": "5.0.1",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
 ```
 
 ## monafit App components
@@ -665,6 +712,67 @@ Create the following components
 - Home
 
 Basic username password authentication is fine
+
+### App.js
+
+```javascript
+import React from 'react';
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import Activities from './components/Activities';
+import Leaderboard from './components/Leaderboard';
+import Teams from './components/Teams';
+import Users from './components/Users';
+import Workouts from './components/Workouts';
+import './App.css';
+
+function App() {
+  return (
+    <Router>
+      <div className="container">
+        <nav className="navbar navbar-expand-lg navbar-light bg-light">
+          <div className="container-fluid">
+            <Link className="navbar-brand" to="/">OctoFit Tracker</Link>
+            <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+              <span className="navbar-toggler-icon"></span>
+            </button>
+            <div className="collapse navbar-collapse" id="navbarNav">
+              <ul className="navbar-nav">
+                <li className="nav-item">
+                  <Link className="nav-link" to="/activities">Activities</Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/leaderboard">Leaderboard</Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/teams">Teams</Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/users">Users</Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/workouts">Workouts</Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <div className="mt-4">
+          <Routes>
+            <Route path="/activities" element={<Activities />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/teams" element={<Teams />} />
+            <Route path="/users" element={<Users />} />
+            <Route path="/workouts" element={<Workouts />} />
+            <Route path="/" element={<h1>Welcome to OctoFit Tracker</h1>} />
+          </Routes>
+        </div>
+      </div>
+    </Router>
+  );
+}
+
+export default App;
+```
 
 ### index.js potential React version issues
 
